@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Skeeball Scorekeeper</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            touch-action: manipulation;
+        }
+        h1 {
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            font-size: 28px;
+        }
+        .total-display {
+            font-size: 70px;
+            font-weight: bold;
+            color: #2c3e50;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin: 20px auto;
+            width: 220px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            border: 4px solid #3498db;
+        }
+        .shot-counter {
+            font-size: 20px;
+            color: white;
+            margin: 15px 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .prize-display {
+            font-size: 22px;
+            font-weight: bold;
+            color: #FFD700;
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 15px auto;
+            max-width: 500px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            border: 2px solid #FFD700;
+        }
+        .score-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-width: 500px;
+            margin: 0 auto 25px;
+        }
+        .score-btn {
+            font-size: 24px;
+            font-weight: bold;
+            padding: 30px 15px;
+            border: none;
+            border-radius: 15px;
+            background: #3498db;
+            color: white;
+            cursor: pointer;
+            transition: all 0.1s;
+            box-shadow: 0 6px 0 #2980b9;
+            touch-action: manipulation;
+            min-height: 80px;
+        }
+        .score-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #2980b9;
+        }
+        .control-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            max-width: 500px;
+            margin: 25px auto;
+        }
+        .control-btn {
+            font-size: 22px;
+            padding: 20px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.1s;
+            touch-action: manipulation;
+            font-weight: bold;
+            min-height: 70px;
+            color: white;
+        }
+        .reset-btn {
+            background: #666666;
+            box-shadow: 0 6px 0 #555555;
+        }
+        .reset-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #555555;
+        }
+        .undo-btn {
+            background: #888888;
+            box-shadow: 0 6px 0 #777777;
+        }
+        .undo-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #777777;
+        }
+        .history {
+            margin-top: 20px;
+            font-size: 16px;
+            color: white;
+            max-height: 120px;
+            overflow-y: auto;
+            max-width: 500px;
+            margin: 20px auto;
+            padding: 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        .history-item {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+        }
+        /* Custom colors as requested */
+        .btn-5 { 
+            background: #90EE90; 
+            box-shadow: 0 6px 0 #76c776; 
+            color: #2c3e50;
+        }
+        .btn-10 { 
+            background: #ADD8E6; 
+            box-shadow: 0 6px 0 #93c2d6; 
+            color: #2c3e50;
+        }
+        .btn-40 { 
+            background: #000080; 
+            box-shadow: 0 6px 0 #000066; 
+            color: white;
+        }
+        .btn-50 { 
+            background: #FF0000; 
+            box-shadow: 0 6px 0 #cc0000; 
+            color: white;
+        }
+        .btn-70 { 
+            background: white; 
+            box-shadow: 0 6px 0 #d9d9d9; 
+            color: #2c3e50;
+            border: 3px solid #2c3e50;
+        }
+        .btn-100 { 
+            background: #FFD700; 
+            box-shadow: 0 6px 0 #ccac00; 
+            color: #2c3e50;
+        }
+        
+        .btn-5:active { box-shadow: 0 2px 0 #76c776; }
+        .btn-10:active { box-shadow: 0 2px 0 #93c2d6; }
+        .btn-40:active { box-shadow: 0 2px 0 #000066; }
+        .btn-50:active { box-shadow: 0 2px 0 #cc0000; }
+        .btn-70:active { box-shadow: 0 2px 0 #d9d9d9; }
+        .btn-100:active { box-shadow: 0 2px 0 #ccac00; }
+    </style>
+</head>
+<body>
+    <h1>Skeeball Scorekeeper</h1>
+    
+    <div class="total-display" id="total">0</div>
+    
+    <div class="shot-counter">
+        Shots: <span id="shotCount">0</span>
+    </div>
+    
+    <div class="prize-display" id="prize">
+        安慰獎
+    </div>
+    
+    <div class="score-buttons">
+        <button class="score-btn btn-5" onclick="addPoints(5)">+5</button>
+        <button class="score-btn btn-10" onclick="addPoints(10)">+10</button>
+        <button class="score-btn btn-40" onclick="addPoints(40)">+40</button>
+        <button class="score-btn btn-50" onclick="addPoints(50)">+50</button>
+        <button class="score-btn btn-70" onclick="addPoints(70)">+70</button>
+        <button class="score-btn btn-100" onclick="addPoints(100)">+100</button>
+    </div>
+    
+    <div class="control-buttons">
+        <button class="control-btn undo-btn" onclick="undo()">Undo</button>
+        <button class="control-btn reset-btn" onclick="resetScore()">Reset</button>
+    </div>
+    
+    <div class="history" id="history">
+        <strong>Shot History:</strong>
+        <div id="historyList">No shots yet</div>
+    </div>
+
+    <script>
+        let total = 0;
+        let shotCount = 0;
+        let history = [];
+        
+        function addPoints(points) {
+            history.push(points);
+            total += points;
+            shotCount++;
+            
+            updateDisplay();
+            addToHistory(points);
+            updatePrize();
+        }
+        
+        function updateDisplay() {
+            document.getElementById('total').textContent = total;
+            document.getElementById('shotCount').textContent = shotCount;
+        }
+        
+        function updatePrize() {
+            const prizeElement = document.getElementById('prize');
+            let prize = "";
+            
+            if (total >= 500) {
+                prize = "鴨仔+大獎";
+            } else if (total >= 400) {
+                prize = "鴨仔+中獎";
+            } else if (total >= 300) {
+                prize = "鴨仔+細獎";
+            } else if (total >= 200) {
+                prize = "鴨仔";
+            } else if (total >= 100) {
+                prize = "細獎";
+            } else {
+                prize = "安慰獎";
+            }
+            
+            prizeElement.textContent = prize;
+        }
+        
+        function addToHistory(points) {
+            let historyList = document.getElementById('historyList');
+            if (historyList.textContent === "No shots yet") {
+                historyList.innerHTML = "";
+            }
+            
+            let historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            historyItem.textContent = `Shot ${shotCount}: +${points} points`;
+            historyList.appendChild(historyItem);
+            
+            // Scroll to bottom of history
+            let historyDiv = document.getElementById('history');
+            historyDiv.scrollTop = historyDiv.scrollHeight;
+        }
+        
+        function resetScore() {
+            if (shotCount === 0) return;
+            
+            if (confirm("Reset score and start new turn?")) {
+                total = 0;
+                shotCount = 0;
+                history = [];
+                document.getElementById('historyList').innerHTML = "No shots yet";
+                updateDisplay();
+                updatePrize();
+            }
+        }
+        
+        function undo() {
+            if (history.length > 0) {
+                let lastPoints = history.pop();
+                total -= lastPoints;
+                shotCount--;
+                updateDisplay();
+                updatePrize();
+                
+                let historyList = document.getElementById('historyList');
+                if (historyList.lastChild) {
+                    historyList.removeChild(historyList.lastChild);
+                }
+                if (history.length === 0) {
+                    historyList.innerHTML = "No shots yet";
+                }
+            } else {
+                alert("No shots to undo!");
+            }
+        }
+        
+        // Initialize prize display
+        updatePrize();
+        
+        // Prevent zoom on double-tap
+        document.addEventListener('touchstart', function(e) {
+            if (e.touches.length > 1) {
+                e.preventDefault();
+            }
+        });
+        
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function(e) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                e.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+    </script>
+</body>
+</html>
